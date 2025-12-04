@@ -1,6 +1,7 @@
 <?php
 
 //START CONFIG
+$CONN['type'] = '__DBTYPE__';
 $CONN['user'] = '__DBUSER__';
 $CONN['pass'] = '__DBPASS__';
 $CONN['server'] = '__DBSERVER__';

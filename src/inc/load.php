@@ -68,7 +68,12 @@ try {
   Factory::getUserFactory()->filter([], true);
 }
 catch (PDOException $e) {
-  $query = file_get_contents(dirname(__FILE__) . "/../install/hashtopolis.sql");
+  $driver = (defined('DBA_DRIVER')) ? DBA_DRIVER : 'mysql';
+  $installFile = 'hashtopolis.sql';
+  if ($driver === 'pgsql') {
+    $installFile = 'hashtopolis_pgsql.sql';
+  }
+  $query = file_get_contents(dirname(__FILE__) . "/../install/" . $installFile);
   Factory::getAgentFactory()->getDB()->query($query);
   
   // determine the base url

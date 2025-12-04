@@ -37,9 +37,22 @@ class Util {
   public static function createPrefixedString($table, $dict) {
     $arr = array();
     foreach ($dict as $key => $val) {
-      $arr[] = "`$table`.`$key` AS `$table.$key`";
+      $arr[] = self::quoteIdentifier($table) . "." . self::quoteIdentifier($key) . " AS " . self::quoteIdentifier("$table.$key");
     }
     return implode(", ", $arr);
+  }
+
+  /**
+   * Quotes an identifier based on the current database driver.
+   *
+   * @param string $identifier The identifier to quote.
+   * @return string The quoted identifier.
+   */
+  public static function quoteIdentifier($identifier) {
+    if (defined('DBA_DRIVER') && DBA_DRIVER === 'pgsql') {
+      return '"' . $identifier . '"';
+    }
+    return "`" . $identifier . "`";
   }
   
   /**
