@@ -24,10 +24,10 @@ class LikeFilter extends Filter {
   
   function getQueryString($table = "") {
     if ($table != "") {
-      $table = $table . ".";
+      $table = Util::quoteIdentifier($table) . ".";
     }
     if ($this->factory != null) {
-      $table = $this->factory->getModelTable() . ".";
+      $table = Util::quoteIdentifier($this->factory->getModelTable()) . ".";
     }
     
     $inv = "";
@@ -35,7 +35,10 @@ class LikeFilter extends Filter {
       $inv = " NOT";
     }
     
-    return $table . $this->key . $inv . " LIKE BINARY ?";
+    if (defined('DBA_DRIVER') && DBA_DRIVER === 'pgsql') {
+      return $table . Util::quoteIdentifier($this->key) . $inv . " LIKE ?";
+    }
+    return $table . Util::quoteIdentifier($this->key) . $inv . " LIKE BINARY ?";
   }
   
   function getValue() {

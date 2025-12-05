@@ -20,11 +20,18 @@ if (file_exists(dirname(__FILE__) . "/conf.php")) {
   }
 } else {
   // read env variables (when running with docker-compose)
+  $CONN['type'] = 'mysql';
+  if (getenv('HASHTOPOLIS_DB_DRIVER') !== false) {
+    $CONN['type'] = getenv('HASHTOPOLIS_DB_DRIVER');
+  }
   $CONN['user'] = getenv('HASHTOPOLIS_DB_USER');
   $CONN['pass'] = getenv('HASHTOPOLIS_DB_PASS');
   $CONN['server'] = getenv('HASHTOPOLIS_DB_HOST');
   $CONN['db'] = getenv('HASHTOPOLIS_DB_DATABASE');
-  $CONN['port'] = 3306;
+  $CONN['port'] = ($CONN['type'] === 'pgsql') ? 5432 : 3306;
+  if (getenv('HASHTOPOLIS_DB_PORT') !== false) {
+    $CONN['port'] = intval(getenv('HASHTOPOLIS_DB_PORT'));
+  }
   
   $DIRECTORIES = [
     "files" => "/usr/local/share/hashtopolis/files",

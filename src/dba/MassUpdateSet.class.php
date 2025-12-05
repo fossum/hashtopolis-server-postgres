@@ -18,6 +18,6 @@ class MassUpdateSet {
   }
   
   function getMassQuery($key) {
-    return "WHEN " . $key . " = ? THEN ? ";
+    return "WHEN " . DBA\Util::quoteIdentifier($key) . " = ? THEN ? ";
   }
 }

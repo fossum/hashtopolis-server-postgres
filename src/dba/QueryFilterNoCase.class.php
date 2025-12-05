@@ -20,19 +20,19 @@ class QueryFilterNoCase extends Filter {
   
   function getQueryString($table = "") {
     if ($table != "") {
-      $table = $table . ".";
+      $table = Util::quoteIdentifier($table) . ".";
     }
     if ($this->factory != null) {
-      $table = $this->factory->getModelTable() . ".";
+      $table = Util::quoteIdentifier($this->factory->getModelTable()) . ".";
     }
     
     if ($this->value === null) {
       if ($this->operator == '<>') {
-        return $table . $this->key . " IS NOT NULL ";
+        return $table . Util::quoteIdentifier($this->key) . " IS NOT NULL ";
       }
-      return $table . $this->key . " IS NULL ";
+      return $table . Util::quoteIdentifier($this->key) . " IS NULL ";
     }
-    return "(LOWER(" . $table . $this->key . ") " . $this->operator . "? OR " . $table . $this->key . $this->operator . "?)";
+    return "(LOWER(" . $table . Util::quoteIdentifier($this->key) . ") " . $this->operator . "? OR " . $table . Util::quoteIdentifier($this->key) . $this->operator . "?)";
   }
   
   function getValue() {

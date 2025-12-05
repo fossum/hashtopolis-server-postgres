@@ -89,7 +89,7 @@ abstract class AbstractModelFactory {
   public function save($model) {
     $dict = $model->getKeyValueDict();
     
-    $query = "INSERT INTO " . $this->getModelTable();
+    $query = "INSERT INTO " . Util::quoteIdentifier($this->getModelTable());
     $keys = array_keys($dict);
     $vals = array_values($dict);
     
@@ -97,11 +97,11 @@ abstract class AbstractModelFactory {
     $query .= " (";
     for ($i = 0; $i < count($keys); $i++) {
       if ($i != count($keys) - 1) {
-        $query = $query . $keys[$i] . ",";
+        $query = $query . Util::quoteIdentifier($keys[$i]) . ",";
         $placeHolder = $placeHolder . "?,";
       }
       else {
-        $query = $query . $keys[$i];
+        $query = $query . Util::quoteIdentifier($keys[$i]);
         $placeHolder = $placeHolder . "?";
       }
     }
@@ -195,23 +195,23 @@ abstract class AbstractModelFactory {
   public function update($model) {
     $dict = $model->getKeyValueDict();
     
-    $query = "UPDATE " . $this->getModelTable() . " SET ";
+    $query = "UPDATE " . Util::quoteIdentifier($this->getModelTable()) . " SET ";
     
     $keys = array_keys($dict);
     $values = array();
     
     for ($i = 0; $i < count($keys); $i++) {
       if ($i != count($keys) - 1) {
-        $query = $query . $keys[$i] . "=?,";
+        $query = $query . Util::quoteIdentifier($keys[$i]) . "=?,";
         array_push($values, $dict[$keys[$i]]);
       }
       else {
-        $query = $query . $keys[$i] . "=?";
+        $query = $query . Util::quoteIdentifier($keys[$i]) . "=?";
         array_push($values, $dict[$keys[$i]]);
       }
     }
     
-    $query = $query . " WHERE " . $model->getPrimaryKey() . "=?";
+    $query = $query . " WHERE " . Util::quoteIdentifier($model->getPrimaryKey()) . "=?";
     array_push($values, $model->getPrimaryKeyValue());
     
     $stmt = $this->getDB()->prepare($query);
@@ -228,16 +228,16 @@ abstract class AbstractModelFactory {
    * @return PDOStatement
    */
   public function mset(&$model, $arr) {
-    $query = "UPDATE " . $this->getModelTable() . " SET ";
+    $query = "UPDATE " . Util::quoteIdentifier($this->getModelTable()) . " SET ";
     $elements = [];
     $values = [];
     foreach ($arr as $key => $val) {
-      $elements[] = $key . "=? ";
+      $elements[] = Util::quoteIdentifier($key) . "=? ";
       array_push($values, $val);
     }
     $query .= implode(", ", $elements);
     
-    $query = $query . " WHERE " . $model->getPrimaryKey() . "=?";
+    $query = $query . " WHERE " . Util::quoteIdentifier($model->getPrimaryKey()) . "=?";
     array_push($values, $model->getPrimaryKeyValue());
     
     $stmt = $this->getDB()->prepare($query);
@@ -257,10 +257,10 @@ abstract class AbstractModelFactory {
    * @return PDOStatement
    */
   public function set(&$model, $key, $value) {
-    $query = "UPDATE " . $this->getModelTable() . " SET " . $key . "=?";
+    $query = "UPDATE " . Util::quoteIdentifier($this->getModelTable()) . " SET " . Util::quoteIdentifier($key) . "=?";
     
     $values = [];
-    $query = $query . " WHERE " . $model->getPrimaryKey() . "=?";
+    $query = $query . " WHERE " . Util::quoteIdentifier($model->getPrimaryKey()) . "=?";
     array_push($values, $value);
     array_push($values, $model->getPrimaryKeyValue());
     
@@ -281,10 +281,10 @@ abstract class AbstractModelFactory {
    * @return PDOStatement
    */
   public function inc(&$model, $key, $value = 1) {
-    $query = "UPDATE " . $this->getModelTable() . " SET " . $key . "=" . $key . "+?";
+    $query = "UPDATE " . Util::quoteIdentifier($this->getModelTable()) . " SET " . Util::quoteIdentifier($key) . "=" . Util::quoteIdentifier($key) . "+?";
     
     $values = [];
-    $query = $query . " WHERE " . $model->getPrimaryKey() . "=?";
+    $query = $query . " WHERE " . Util::quoteIdentifier($model->getPrimaryKey()) . "=?";
     array_push($values, $value);
     array_push($values, $model->getPrimaryKeyValue());
     
@@ -305,10 +305,10 @@ abstract class AbstractModelFactory {
    * @return PDOStatement
    */
   public function dec(&$model, $key, $value = 1) {
-    $query = "UPDATE " . $this->getModelTable() . " SET " . $key . "=" . $key . "-?";
+    $query = "UPDATE " . Util::quoteIdentifier($this->getModelTable()) . " SET " . Util::quoteIdentifier($key) . "=" . Util::quoteIdentifier($key) . "-?";
     
     $values = [];
-    $query = $query . " WHERE " . $model->getPrimaryKey() . "=?";
+    $query = $query . " WHERE " . Util::quoteIdentifier($model->getPrimaryKey()) . "=?";
     array_push($values, $value);
     array_push($values, $model->getPrimaryKeyValue());
     
@@ -329,18 +329,18 @@ abstract class AbstractModelFactory {
     }
     $dict = $models[0]->getKeyValueDict();
     
-    $query = "INSERT INTO " . $this->getModelTable();
+    $query = "INSERT INTO " . Util::quoteIdentifier($this->getModelTable());
     $query .= "( ";
     $keys = array_keys($dict);
     
     $placeHolder = "(";
     for ($i = 0; $i < count($keys); $i++) {
       if ($i != count($keys) - 1) {
-        $query = $query . $keys[$i] . ",";
+        $query = $query . Util::quoteIdentifier($keys[$i]) . ",";
         $placeHolder = $placeHolder . "?,";
       }
       else {
-        $query = $query . $keys[$i];
+        $query = $query . Util::quoteIdentifier($keys[$i]);
         $placeHolder = $placeHolder . "?";
       }
     }
@@ -383,7 +383,7 @@ abstract class AbstractModelFactory {
       $op = "MAX";
     }
     $query = "SELECT $op($sumColumn) AS column_" . strtolower($op) . " ";
-    $query = $query . " FROM " . $this->getModelTable();
+    $query = $query . " FROM " . Util::quoteIdentifier($this->getModelTable());
     
     $vals = array();
     
@@ -413,7 +413,7 @@ abstract class AbstractModelFactory {
   
   public function sumFilter($options, $sumColumn) {
     $query = "SELECT SUM($sumColumn) AS sum ";
-    $query = $query . " FROM " . $this->getModelTable();
+    $query = $query . " FROM " . Util::quoteIdentifier($this->getModelTable());
     
     $vals = array();
     
@@ -443,7 +443,7 @@ abstract class AbstractModelFactory {
   
   public function countFilter($options) {
     $query = "SELECT COUNT(*) AS count ";
-    $query = $query . " FROM " . $this->getModelTable();
+    $query = $query . " FROM " . Util::quoteIdentifier($this->getModelTable());
     
     $vals = array();
     
@@ -510,15 +510,15 @@ abstract class AbstractModelFactory {
     
     for ($i = 0; $i < count($keys); $i++) {
       if ($i != count($keys) - 1) {
-        $query = $query . $keys[$i] . ",";
+        $query = $query . Util::quoteIdentifier($keys[$i]) . ",";
       }
       else {
-        $query = $query . $keys[$i];
+        $query = $query . Util::quoteIdentifier($keys[$i]);
       }
     }
-    $query = $query . " FROM " . $this->getModelTable();
+    $query = $query . " FROM " . Util::quoteIdentifier($this->getModelTable());
     
-    $query = $query . " WHERE " . $this->getNullObject()->getPrimaryKey() . "=?";
+    $query = $query . " WHERE " . Util::quoteIdentifier($this->getNullObject()->getPrimaryKey()) . "=?";
     
     $stmt = $this->getDB()->prepare($query);
     $stmt->execute(array(
@@ -568,7 +568,7 @@ abstract class AbstractModelFactory {
       $factories[] = $joinFactory;
       $query .= ", " . Util::createPrefixedString($joinFactory->getModelTable(), $joinFactory->getNullObject()->getKeyValueDict());
     }
-    $query .= " FROM " . $this->getModelTable();
+    $query .= " FROM " . Util::quoteIdentifier($this->getModelTable());
     
     foreach ($joins as $join) {
       $joinFactory = $join->getOtherFactory();
@@ -578,7 +578,7 @@ abstract class AbstractModelFactory {
       }
       $match1 = $join->getMatch1();
       $match2 = $join->getMatch2();
-      $query .= " INNER JOIN " . $joinFactory->getModelTable() . " ON " . $localFactory->getModelTable() . "." . $match1 . "=" . $joinFactory->getModelTable() . "." . $match2 . " ";
+      $query .= " INNER JOIN " . Util::quoteIdentifier($joinFactory->getModelTable()) . " ON " . Util::quoteIdentifier($localFactory->getModelTable()) . "." . Util::quoteIdentifier($match1) . "=" . Util::quoteIdentifier($joinFactory->getModelTable()) . "." . Util::quoteIdentifier($match2) . " ";
     }
     
     // Apply all normal filter to this query
@@ -640,7 +640,8 @@ abstract class AbstractModelFactory {
     }
     
     $keys = array_keys($this->getNullObject()->getKeyValueDict());
-    $query = "SELECT " . implode(", ", $keys) . " FROM " . $this->getModelTable();
+    $quotedKeys = array_map(function($k) { return Util::quoteIdentifier($k); }, $keys);
+    $query = "SELECT " . implode(", ", $quotedKeys) . " FROM " . Util::quoteIdentifier($this->getModelTable());
     $vals = array();
     
     if (array_key_exists("filter", $options)) {
@@ -742,7 +743,7 @@ abstract class AbstractModelFactory {
    */
   public function delete($model) {
     if ($model != null) {
-      $query = "DELETE FROM " . $this->getModelTable() . " WHERE " . $model->getPrimaryKey() . " = ?";
+      $query = "DELETE FROM " . Util::quoteIdentifier($this->getModelTable()) . " WHERE " . Util::quoteIdentifier($model->getPrimaryKey()) . " = ?";
       $stmt = $this->getDB()->prepare($query);
       return $stmt->execute(array(
           $model->getPrimaryKeyValue()
@@ -757,7 +758,7 @@ abstract class AbstractModelFactory {
    * @return PDOStatement
    */
   public function massDeletion($options) {
-    $query = "DELETE FROM " . $this->getModelTable();
+    $query = "DELETE FROM " . Util::quoteIdentifier($this->getModelTable());
     
     $vals = array();
     
@@ -778,12 +779,12 @@ abstract class AbstractModelFactory {
    * @return null
    */
   public function massSingleUpdate($matchingColumn, $updateColumn, $updates) {
-    $query = "UPDATE " . $this->getModelName();
+    $query = "UPDATE " . Util::quoteIdentifier($this->getModelTable());
     
     if (sizeof($updates) == 0) {
       return null;
     }
-    $query .= " SET `$updateColumn` = ( CASE ";
+    $query .= " SET " . Util::quoteIdentifier($updateColumn) . " = ( CASE ";
     
     $vals = array();
     
@@ -799,14 +800,14 @@ abstract class AbstractModelFactory {
       $matchingArr[] = "?";
     }
     
-    $query .= "END) WHERE $matchingColumn IN (" . implode(",", $matchingArr) . ")";
+    $query .= "END) WHERE " . Util::quoteIdentifier($matchingColumn) . " IN (" . implode(",", $matchingArr) . ")";
     $dbh = self::getDB();
     $stmt = $dbh->prepare($query);
     return $stmt->execute($vals);
   }
   
   public function massUpdate($options) {
-    $query = "UPDATE " . $this->getModelTable();
+    $query = "UPDATE " . Util::quoteIdentifier($this->getModelTable());
     
     $vals = array();
     
@@ -849,15 +850,23 @@ abstract class AbstractModelFactory {
    */
   public function getDB($test = false) {
     if (!$test) {
-      $dsn = 'mysql:dbname=' . DBA_DB . ";host=" . DBA_SERVER . ";port=" . DBA_PORT;
+      $driver = (defined('DBA_DRIVER')) ? DBA_DRIVER : 'mysql';
+      $dsn = $driver . ':dbname=' . DBA_DB . ";host=" . DBA_SERVER . ";port=" . DBA_PORT;
+      if ($driver === 'mysql') {
+        $dsn .= ";charset=utf8mb4";
+      }
       $user = DBA_USER;
       $password = DBA_PASS;
     }
     else {
       global $CONN;
+      $driver = (isset($CONN['type'])) ? $CONN['type'] : 'mysql';
       // The utf8mb4 is here to force php to connect with that encoding, so you can save emoji's or other non ascii chars (specifically, unicode characters outside of the BMP) into the database. 
       // If you are running into issues with this line, we could make this configurable.
-      $dsn = 'mysql:dbname=' . $CONN['db'] . ";host=" . $CONN['server'] . ";port=" . $CONN['port'] . ";charset=utf8mb4";
+      $dsn = $driver . ':dbname=' . $CONN['db'] . ";host=" . $CONN['server'] . ";port=" . $CONN['port'];
+      if ($driver === 'mysql') {
+        $dsn .= ";charset=utf8mb4";
+      }
       $user = $CONN['user'];
       $password = $CONN['pass'];
     }
