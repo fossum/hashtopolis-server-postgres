@@ -10,7 +10,10 @@ class UpdateSet {
   }
   
   function getQuery($table = "") {
-    return $table . $this->key . "=?";
+    if ($table != "") {
+      $table = DBA\Util::quoteIdentifier($table) . ".";
+    }
+    return $table . DBA\Util::quoteIdentifier($this->key) . "=?";
   }
   
   function getValue() {

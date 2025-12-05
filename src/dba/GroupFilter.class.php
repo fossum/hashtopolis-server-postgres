@@ -16,13 +16,13 @@ class GroupFilter extends Group {
   
   function getQueryString($table = "") {
     if ($table != "") {
-      $table = $table . ".";
+      $table = Util::quoteIdentifier($table) . ".";
     }
     if ($this->factory != null) {
-      $table = $this->factory->getModelTable() . ".";
+      $table = Util::quoteIdentifier($this->factory->getModelTable()) . ".";
     }
     
-    return $table . $this->by . " ";
+    return $table . Util::quoteIdentifier($this->by) . " ";
   }
 }
 

@@ -18,13 +18,24 @@ class OrderFilter extends Order {
   
   function getQueryString($table = "") {
     if ($table != "") {
-      $table = $table . ".";
+      $table = Util::quoteIdentifier($table) . ".";
     }
     if ($this->factory != null) {
-      $table = $this->factory->getModelTable() . ".";
+      $table = Util::quoteIdentifier($this->factory->getModelTable()) . ".";
     }
     
-    return $table . $this->by . " " . $this->type;
+    if (defined('DBA_DRIVER') && DBA_DRIVER === 'pgsql') {
+      // Postgres does not support LIMIT offset, count
+      // It uses LIMIT count OFFSET offset
+      if (preg_match('/LIMIT\s+(\d+)\s*,\s*(\d+)/i', $this->type, $matches)) {
+        $offset = $matches[1];
+        $count = $matches[2];
+        $newType = preg_replace('/LIMIT\s+(\d+)\s*,\s*(\d+)/i', "LIMIT $count OFFSET $offset", $this->type);
+        return $table . Util::quoteIdentifier($this->by) . " " . $newType;
+      }
+      return $table . Util::quoteIdentifier($this->by) . " " . $this->type;
+    }
+    return $table . Util::quoteIdentifier($this->by) . " " . $this->type;
   }
 }
 

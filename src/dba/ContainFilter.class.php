@@ -20,10 +20,10 @@ class ContainFilter extends Filter {
   
   function getQueryString($table = "") {
     if ($table != "") {
-      $table = $table . ".";
+      $table = Util::quoteIdentifier($table) . ".";
     }
     if ($this->factory != null) {
-      $table = $this->factory->getModelTable() . ".";
+      $table = Util::quoteIdentifier($this->factory->getModelTable()) . ".";
     }
     
     $app = array();
@@ -36,7 +36,7 @@ class ContainFilter extends Filter {
       }
       return "FALSE";
     }
-    return $table . $this->key . (($this->inverse) ? " NOT" : "") . " IN (" . implode(",", $app) . ")";
+    return $table . Util::quoteIdentifier($this->key) . (($this->inverse) ? " NOT" : "") . " IN (" . implode(",", $app) . ")";
   }
   
   function getValue() {

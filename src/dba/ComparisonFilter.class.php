@@ -21,13 +21,13 @@ class ComparisonFilter extends Filter {
   
   function getQueryString($table = "") {
     if ($table != "") {
-      $table = $table . ".";
+      $table = Util::quoteIdentifier($table) . ".";
     }
     if ($this->overrideFactory != null) {
-      $table = $this->overrideFactory->getModelTable() . ".";
+      $table = Util::quoteIdentifier($this->overrideFactory->getModelTable()) . ".";
     }
     
-    return $table . $this->key1 . $this->operator . $table . $this->key2;
+    return $table . Util::quoteIdentifier($this->key1) . $this->operator . $table . Util::quoteIdentifier($this->key2);
   }
   
   function getValue() {
